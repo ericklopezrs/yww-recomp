@@ -3,6 +3,8 @@
 !/.gitignore
 !/LICENSE
 !/README.md
+!/README.es.md
+!/CREDITS.md
 !/yww.py
 !/docs/
 !/docs/BUILD.md

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Build the JP v32 Wii U release with the pinned Linux/Vulkan runtime."""
+"""Build the supported Wii U executable with the pinned Linux/Vulkan runtime."""
 import argparse
 import hashlib
 import os
@@ -12,8 +12,11 @@ import sys
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / ".build"
 RUNTIME = WORK / "runtime"
-REMOTE = "https://github.com/cat99sky/twilight-princess-hd-recomp.git"
-REVISION = "657f057fbd78bbe3e7c596eaccf75103c0238f2a"
+# PENDING: set both once the runtime fork is published. `fetch`, `smoke` and `build` stop until then.
+REMOTE = "PENDING_RUNTIME_FORK_URL"  # https://github.com/<user>/<runtime-fork>.git
+REVISION = "PENDING_RUNTIME_COMMIT"  # full 40-character commit SHA on that fork
+# The one accepted executable. The original project labels it "JP v32"; a USA v17 base-game dump
+# has the same digest. No Japanese dump has been checked with this fork.
 RPX_SHA256 = "b403574f845cb3375444dbd10a3d6c16bf2e916a36079ef803cfe981caaf0005"
 
 
@@ -24,12 +27,14 @@ def verify(game):
     with rpx.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != RPX_SHA256:
-        raise ValueError(f"Unsupported executable ({digest}). See README for the JP v32 digest.")
-    print("Matched JP v32 executable.", flush=True)
+        raise ValueError(f"Unsupported executable ({digest}). See README for the supported digest.")
+    print("Matched the supported executable.", flush=True)
     return rpx
 
 
 def fetch_runtime():
+    if REMOTE.startswith("PENDING") or REVISION.startswith("PENDING"):
+        raise ValueError("The runtime fork is not published yet: set REMOTE and REVISION in yww.py.")
     WORK.mkdir(exist_ok=True)
     if not RUNTIME.exists():
         subprocess.run(["git", "init", "-q", str(RUNTIME)], check=True)
@@ -99,7 +104,7 @@ def main():
     sub.add_parser("smoke", help="compile a placeholder runtime without game data")
     for name in ("verify", "build", "run"):
         cmd = sub.add_parser(name)
-        cmd.add_argument("game", type=Path, help="root of your extracted JP v32 game")
+        cmd.add_argument("game", type=Path, help="root of your extracted base game")
         if name == "run":
             data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
             cmd.add_argument("--save", type=Path, default=data / "woolly-world-recompiled/save")

@@ -13,7 +13,7 @@ sudo apt install build-essential python3 git clang cmake ninja-build pkg-config 
     libvulkan-dev libsdl3-dev glslang-dev glslang-tools zlib1g-dev liblz4-dev libzstd-dev
 ```
 
-The original SteamOS development builds used a Fedora build environment. The game needs a working Vulkan graphics driver at run time. When memory is limited, set `CMAKE_BUILD_PARALLEL_LEVEL=2` before building. Keep the game and compiler output on a filesystem with space for the generated C and object files.
+The Debian and SteamOS notes on this page come from the original author and predate this fork. The original SteamOS development builds used a Fedora build environment. The game needs a working Vulkan graphics driver at run time. When memory is limited, set `CMAKE_BUILD_PARALLEL_LEVEL=2` before building. Keep the game and compiler output on a filesystem with space for the generated C and object files.
 
 ## What each command does
 
@@ -32,7 +32,7 @@ For Steam Game Mode, add the system Python 3 executable as a non-Steam game and 
 
 Run `python3 yww.py smoke` to generate placeholder functions and compile the host renderer and runtime. The output goes to `.build/smoke/`, separate from the game build. A successful link verifies toolchain compatibility. On a machine with a Vulkan display, the resulting binary also accepts `--renderer-smoke` for upstream's hardware checks. Neither check establishes title compatibility.
 
-We built and linked the placeholder executable from a fresh public checkout on Debian 13 with Clang 19.1.7. We also ran the renderer checks using Mesa lavapipe and SDL's offscreen driver. Texture uploads, depth copies, triangle drawing and swapchain presentation passed. To repeat on Debian 13, install `mesa-vulkan-drivers` and run from the repository root:
+The original author built and linked the placeholder executable from a fresh public checkout on Debian 13 with Clang 19.1.7. They also ran the renderer checks using Mesa lavapipe and SDL's offscreen driver. Texture uploads, depth copies, triangle drawing and swapchain presentation passed. To repeat on Debian 13, install `mesa-vulkan-drivers` and run from the repository root:
 
 ```sh
 python3 yww.py smoke

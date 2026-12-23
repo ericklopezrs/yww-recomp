@@ -1,5 +1,12 @@
 # Compatibility
 
+## This fork
+
+See "Tested" and "Not tested" in the [README](../README.md). The rest of this page records the original
+author's (cat99sky) observations, made **before** this fork's changes; they have not been repeated here.
+
+## Original author's observations
+
 The following observations come from Japanese v32 development builds on SteamOS x86-64 with Radeon RX 7900 XT. They describe the scenes that were actually checked; independent reproduction using the public build driver is welcome.
 
 | Area | Observed behavior |
