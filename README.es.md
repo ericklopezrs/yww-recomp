@@ -52,8 +52,8 @@ Un solo equipo: CachyOS, Ryzen 5 3400G, RTX 3060 (NVIDIA 620.85.02), Clang 23.1.
   **El juego completo no está probado.**
 - Los tramos con unas 33-35 capturas de stream-out por cuadro pasaron de unos 21 fps a 55-60 fps gracias a la
   reutilización del buffer de este fork, sin problemas gráficos observados.
-- Compila con Vulkan-Headers 1.4.309 y 1.4.370. La comparación de fps de arriba se midió con una
-  compilación de 1.4.309.
+- Compila con Vulkan-Headers 1.4.309 y 1.4.370. La partida de 20 minutos se jugó con la compilación de 1.4.370;
+  la comparación de fps de antes y después se midió con una de 1.4.309.
 
 ## No probado
 
