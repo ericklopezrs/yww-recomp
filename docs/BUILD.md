@@ -25,7 +25,7 @@ The Debian and SteamOS notes on this page come from the original author and pred
 For Steam Game Mode, add the system Python 3 executable as a non-Steam game and set the launch arguments to the absolute path to `yww.py`, then `run`, then the absolute game directory. Quote paths that contain spaces. For instance:
 
 ```text
-"/path/to/woolly-world-recompiled/yww.py" run "/path/to/extracted-game"
+"/path/to/yww-recomp/yww.py" run "/path/to/extracted-game"
 ```
 
 ## Development without game data

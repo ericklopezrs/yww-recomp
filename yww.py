@@ -12,9 +12,8 @@ import sys
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / ".build"
 RUNTIME = WORK / "runtime"
-# PENDING: set both once the runtime fork is published. `fetch`, `smoke` and `build` stop until then.
-REMOTE = "PENDING_RUNTIME_FORK_URL"  # https://github.com/<user>/<runtime-fork>.git
-REVISION = "PENDING_RUNTIME_COMMIT"  # full 40-character commit SHA on that fork
+REMOTE = "https://github.com/ericklopezrs/yww-recomp-runtime"
+REVISION = "563d16ba097a2386da4fc7239601dc5b6cbe8cf0"
 # The one accepted executable. The original project labels it "JP v32"; a USA v17 base-game dump
 # has the same digest. No Japanese dump has been checked with this fork.
 RPX_SHA256 = "b403574f845cb3375444dbd10a3d6c16bf2e916a36079ef803cfe981caaf0005"
@@ -33,8 +32,6 @@ def verify(game):
 
 
 def fetch_runtime():
-    if REMOTE.startswith("PENDING") or REVISION.startswith("PENDING"):
-        raise ValueError("The runtime fork is not published yet: set REMOTE and REVISION in yww.py.")
     WORK.mkdir(exist_ok=True)
     if not RUNTIME.exists():
         subprocess.run(["git", "init", "-q", str(RUNTIME)], check=True)

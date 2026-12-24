@@ -1,13 +1,16 @@
-# Woolly World recomp for Linux (unofficial)
+# yww-recomp (unofficial)
 
 [Español](README.es.md)
 
-An early, unofficial native Linux build of *Yoshi's Woolly World* for Wii U. A recompiler translates the
+yww-recomp is an early, unofficial native Linux build of *Yoshi's Woolly World* for Wii U. A recompiler translates the
 game's PowerPC code into C **on your computer** and links it to a Vulkan renderer and a Cafe OS runtime.
 
 **This project is not affiliated with, endorsed by or sponsored by Nintendo or Good-Feel.** *Yoshi's Woolly
 World* and related names are trademarks of their owners. This repository contains no game code, no game
 assets and no keys.
+
+It uses its own fork of the runtime,
+[yww-recomp-runtime](https://github.com/ericklopezrs/yww-recomp-runtime), pinned to one commit by `yww.py`.
 
 ## You need your own copy
 
@@ -45,10 +48,12 @@ Low on memory while building: set `CMAKE_BUILD_PARALLEL_LEVEL=2`.
 
 One machine: CachyOS, Ryzen 5 3400G, RTX 3060 (NVIDIA 620.85.02), Clang 23.1.7, CMake 4.5.2.
 
-- The game builds and is playable.
+- The game builds and is playable. About 20 minutes of play ran at roughly 60 fps (RTX 3060, Ryzen 5 3400G).
+  **The full game has not been tested.**
 - Sections with about 33-35 stream-out captures per frame went from about 21 fps to 55-60 fps with this
   fork's buffer reuse, with no graphical problems noticed.
-- It compiles with Vulkan-Headers 1.4.309 and 1.4.370. **The play testing was done on the 1.4.309 build.**
+- It compiles with Vulkan-Headers 1.4.309 and 1.4.370. The frame-rate comparison above was measured on a
+  1.4.309 build.
 
 ## Not tested
 
