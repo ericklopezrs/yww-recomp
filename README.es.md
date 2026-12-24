@@ -2,6 +2,9 @@
 
 [English](README.md)
 
+> **Alfa — experimental.** Puede cerrarse, dibujar mal o fallar en zonas que nadie ha probado. Ver
+> [Problemas conocidos](#problemas-conocidos).
+
 yww-recomp es una versión nativa para Linux, temprana y no oficial, de *Yoshi's Woolly World* de Wii U. Un recompilador traduce
 el código PowerPC del juego a C **en tu equipo** y lo enlaza con un renderer Vulkan y un runtime de Cafe OS.
 
@@ -64,6 +67,14 @@ Un solo equipo: CachyOS, Ryzen 5 3400G, RTX 3060 (NVIDIA 620.85.02), Clang 23.1.
 Habrá tirones la primera vez que aparezca cada shader. Los save states, el warp, el cambio de relación de
 aspecto y la interpolación de fotogramas son restos del port de Twilight Princess y no se espera que
 funcionen. Si el audio del GamePad suena doble, prueba `WWHD_AUDIO_OUTPUT=tv`.
+
+## Problemas conocidos
+
+- **Los *geometry shaders* no están implementados.** El log ha mostrado `geometry shaders are not implemented
+  by this Vulkan backend`; puede faltar algo en pantalla donde el juego los use.
+- El juego completo no está probado.
+- Guardar y recargar entre mundos no está probado. Haz copia de las partidas que te importen.
+- Hay tirones mientras se compilan shaders nuevos.
 
 ## Cambios sobre el runtime original
 

@@ -2,6 +2,9 @@
 
 [Español](README.es.md)
 
+> **Alpha — experimental.** It can crash, render incorrectly or fail in places nobody has tried. See
+> [Known issues](#known-issues).
+
 yww-recomp is an early, unofficial native Linux build of *Yoshi's Woolly World* for Wii U. A recompiler translates the
 game's PowerPC code into C **on your computer** and links it to a Vulkan renderer and a Cafe OS runtime.
 
@@ -64,6 +67,14 @@ One machine: CachyOS, Ryzen 5 3400G, RTX 3060 (NVIDIA 620.85.02), Clang 23.1.7, 
 Expect stutter the first time each shader appears. Save states, warp, aspect-ratio switching and frame
 interpolation are leftovers from the upstream Twilight Princess port and are not expected to work. If GamePad
 audio sounds doubled, try `WWHD_AUDIO_OUTPUT=tv`.
+
+## Known issues
+
+- **Geometry shaders are not implemented.** The log has shown `geometry shaders are not implemented by this
+  Vulkan backend`; something may be missing on screen where the game uses them.
+- The full game has not been tested.
+- Saving and reloading across worlds has not been tested. Keep a copy of any save you care about.
+- Stutter while new shaders compile.
 
 ## Changes over the original runtime
 
