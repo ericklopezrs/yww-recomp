@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yww-recomp (alpha)</title>
+<style nonce="__NONCE__">
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; }
+  header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .alpha { border: 2px solid #c77700; background: #c7770022; border-radius: 8px; padding: .6rem 1rem; font-weight: 600; }
+  section { border: 1px solid #8886; border-radius: 8px; padding: 0 1rem 1rem; margin: 1rem 0; }
+  button, select, input { font: inherit; padding: .3rem .8rem; }
+  input[type=text] { width: 100%; box-sizing: border-box; margin: .4rem 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #8882; padding: .6rem; border-radius: 6px; max-height: 20rem; overflow: auto; }
+  .bad { color: #d0342c; } .good { color: #2e8b57; }
+  .path { overflow-wrap: anywhere; font-family: monospace; }
+  progress { width: 100%; }
+  dialog { width: min(40rem, 90vw); }
+  #folders button { display: block; width: 100%; text-align: left; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>yww-recomp</h1>
+  <div>
+    <label><span data-t="language"></span> <select id="lang"><option value="es">Español</option><option value="en">English</option></select></label>
+    <button id="quit" data-t="quit"></button>
+  </div>
+</header>
+<p class="alpha" data-t="alpha"></p>
+<p><small data-t="unofficial"></small></p>
+<p id="notice" class="bad" role="alert"></p>
+
+<main>
+<section>
+  <h2 data-t="deps"></h2>
+  <p id="deps-state"></p>
+  <ul id="deps-list"></ul>
+  <div id="deps-help" hidden>
+    <p id="deps-help-text"></p>
+    <pre id="deps-command"></pre>
+    <button id="deps-copy" data-t="copy"></button>
+  </div>
+  <p id="deps-driver" class="bad" hidden data-t="deps_driver"></p>
+  <button id="deps-check" data-t="deps_check"></button>
+</section>
+
+<section>
+  <h2 data-t="game"></h2>
+  <p data-t="game_help"></p>
+  <input type="text" id="game-path" spellcheck="false">
+  <button id="game-choose" data-t="choose"></button>
+  <button id="game-use" data-t="use_path"></button>
+  <p id="game-state"></p>
+</section>
+
+<section>
+  <h2 data-t="build"></h2>
+  <p id="build-state"></p>
+  <progress id="build-progress" hidden></progress>
+  <p id="runtime-state" class="bad" hidden></p>
+  <button id="runtime-reset" data-t="runtime_reset" hidden></button>
+  <button id="build-start"></button>
+  <button id="build-cancel" data-t="cancel" hidden></button>
+</section>
+
+<section>
+  <h2 data-t="play"></h2>
+  <button id="play" data-t="play_button"></button>
+  <p id="play-state"></p>
+  <p id="backup-state" class="path"></p>
+</section>
+
+<section>
+  <h2 data-t="options"></h2>
+  <p><label><span data-t="scale"></span> <select id="scale"></select></label><br><small data-t="scale_help"></small></p>
+  <p><label for="save-path" data-t="save"></label>
+    <input type="text" id="save-path" spellcheck="false">
+    <button id="save-choose" data-t="choose"></button>
+    <button id="save-use" data-t="use_path"></button>
+    <button id="save-default" data-t="save_default"></button><br>
+    <small id="save-help"></small></p>
+  <p id="save-state" class="bad"></p>
+  <h3 data-t="logs"></h3>
+  <button data-log="game" data-t="log_game"></button>
+  <button data-log="build" data-t="log_build"></button>
+  <button id="log-folder" data-t="log_folder"></button>
+  <p><small data-t="log_privacy"></small></p>
+  <div id="log-view" hidden>
+    <p id="log-path" class="path"></p>
+    <pre id="log-text"></pre>
+    <button id="log-open" data-t="open"></button>
+    <button id="log-close" data-t="close"></button>
+  </div>
+</section>
+</main>
+
+<dialog id="browser">
+  <p id="browser-path" class="path"></p>
+  <button id="browser-up" data-t="browse_up"></button>
+  <button id="browser-select" data-t="browse_select"></button>
+  <button id="browser-close" data-t="close"></button>
+  <div id="folders"></div>
+</dialog>
+
+<script nonce="__NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+if (location.hash.length > 1) {
+  sessionStorage.setItem("token", location.hash.slice(1));
+  history.replaceState(null, "", "/");
+}
+const token = sessionStorage.getItem("token") || "";
+let strings = {}, lang = "es", info = null, status = null, deps = null, gameError = null, gameOk = false;
+let logKind = "", starting = false, backup = null, browserDone = null, listing = null, closed = false;
+
+function t(key, params) {
+  const text = (strings[lang] || {})[key] || key;
+  return text.replace(/\{(\w+)\}/g, (m, name) => params && name in params ? params[name] : m);
+}
+const errorText = e => t("error_" + e.code, e.params);
+
+async function api(name, body) {
+  const options = {headers: {"X-Token": token}};
+  if (body !== undefined) {
+    options.method = "POST";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  const data = await (await fetch("/api/" + name, options)).json();
+  if (data.error) throw data.error;
+  return data;
+}
+// runs a user action and shows its error
+async function act(work) {
+  $("notice").textContent = "";
+  try { await work(); }
+  catch (e) { $("notice").textContent = e.code ? errorText(e) : t("lost"); }
+  render();
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  if (!info) return;
+
+  $("deps-state").textContent = !deps ? t("deps_checking") : deps.ok ? t("deps_ok") : "";
+  $("deps-state").className = deps && deps.ok ? "good" : "";
+  $("deps-list").textContent = "";
+  if (deps) {
+    for (const [title, names] of [["deps_missing", deps.missing], ["deps_unknown", deps.unknown]]) {
+      if (!names.length) continue;
+      const item = document.createElement("li");
+      item.textContent = t(title) + " " + names.map(n => n + " (" + deps.packages[n] + ")").join(", ");
+      $("deps-list").append(item);
+    }
+    $("deps-help").hidden = deps.ok;
+    $("deps-help-text").textContent = deps.command ? t("deps_command") + (deps.distro === "fedora" ? " " + t("deps_command_fedora") : "") : t("deps_no_command");
+    $("deps-command").textContent = deps.command;
+    $("deps-command").hidden = $("deps-copy").hidden = !deps.command;
+    $("deps-driver").hidden = deps.driver;
+  }
+
+  $("game-state").textContent = gameError ? errorText(gameError) : t(gameOk ? "game_ok" : "game_none");
+  $("game-state").className = gameError ? "bad" : gameOk ? "good" : "";
+  $("save-help").textContent = t("save_help", {path: info.backups});
+  if (!status) return;
+
+  const build = status.build, game = status.game;
+  const building = build.state === "running" || build.state === "cancelling";
+  const running = game.state === "running";
+  let text = t("build_" + (building || build.state !== "idle" ? build.state : status.built));
+  if (build.state === "running") {
+    text = t("stage_" + build.stage) + (build.total ? " " + build.done + "/" + build.total : "") + "…";
+  }
+  $("build-state").textContent = text;
+  const progress = $("build-progress");
+  progress.hidden = !building;
+  if (build.total) { progress.max = build.total; progress.value = build.done; }
+  else progress.removeAttribute("value");
+  const bad = status.runtime !== "ok";
+  $("runtime-state").hidden = $("runtime-reset").hidden = !bad || building;
+  $("runtime-state").textContent = bad ? t("runtime_" + status.runtime) : "";
+  $("build-start").textContent = t(status.built === "none" ? "build_button" : "rebuild_button");
+  $("build-start").hidden = building;
+  $("build-start").disabled = !gameOk || running || bad;
+  $("build-cancel").hidden = !building;
+
+  $("play").disabled = !gameOk || building || running || starting || status.built === "none";
+  $("play-state").textContent = starting ? t("starting") : running ? t("playing") :
+    game.state === "ended" ? (game.code ? t("game_ended_bad", {code: game.code}) : t("game_ended_ok")) : "";
+  $("play-state").className = game.state === "ended" && game.code ? "bad" : "";
+  $("backup-state").textContent = backup === null ? "" : backup ? t("backup_made", {path: backup}) : t("backup_none");
+}
+
+async function poll() {
+  if (closed) return;
+  try {
+    status = await api("status");
+    if ($("notice").textContent === t("lost")) $("notice").textContent = "";
+  } catch (e) {
+    $("notice").textContent = e.code ? errorText(e) : t("lost");
+  }
+  render();
+  setTimeout(poll, 1000);
+}
+
+async function checkDeps() {
+  deps = null; render();
+  await act(async () => { deps = await api("dependencies", {}); });
+}
+
+async function setGame(path) {
+  await act(async () => {
+    const result = await api("set-game", {path});
+    $("game-path").value = result.path;
+    gameOk = result.game.ok;
+    gameError = result.game.error;
+  });
+}
+
+async function setSave(path) {
+  $("save-state").textContent = "";
+  await act(async () => {
+    try { $("save-path").value = (await api("set-save", {path})).path; }
+    catch (e) { $("save-state").textContent = errorText(e); }
+  });
+}
+
+// the system folder dialog, or the list inside the page when there is none
+async function choose(title, start, done) {
+  await act(async () => {
+    const result = await api("pick", {title, start});
+    if (result.dialog) { if (result.path) await done(result.path); return; }
+    browserDone = done;
+    await browse(start);
+    $("browser").showModal();
+  });
+}
+async function browse(path) {
+  try { listing = await api("list", {path}); }
+  catch (e) { listing = await api("list", {path: ""}); }
+  $("browser-path").textContent = listing.path;
+  $("folders").textContent = "";
+  for (const name of listing.folders) {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.onclick = () => act(() => browse(listing.path.replace(/\/$/, "") + "/" + name));
+    $("folders").append(button);
+  }
+}
+
+async function play(withoutBackup) {
+  starting = true; backup = null; render();
+  await act(async () => {
+    try {
+      const result = await api("play", {without_backup: withoutBackup});
+      if (result.confirm_no_backup) {
+        if (confirm(t("backup_confirm", {reason: errorText(result.confirm_no_backup)}))) await play(true);
+        return;
+      }
+      if (!withoutBackup) backup = result.backup;
+      status = await api("status");
+    } finally { starting = false; }
+  });
+}
+
+async function showLog(kind) {
+  await act(async () => {
+    const result = await api("log", {kind});
+    if (!result.path) throw {code: "no_log", params: {}};
+    logKind = kind;
+    $("log-path").textContent = result.path;
+    $("log-text").textContent = result.text;
+    $("log-view").hidden = false;
+    $("log-text").scrollTop = $("log-text").scrollHeight;
+  });
+}
+
+$("lang").onchange = () => { lang = $("lang").value; act(() => api("options", {lang})); };
+$("scale").onchange = () => act(() => api("options", {scale: Number($("scale").value)}));
+$("quit").onclick = () => act(async () => {
+  await api("quit", {});
+  closed = true;
+  document.body.textContent = t("quitted");
+});
+$("deps-check").onclick = checkDeps;
+$("deps-copy").onclick = () => navigator.clipboard.writeText(deps.command);
+$("game-use").onclick = () => setGame($("game-path").value);
+$("game-path").onkeydown = e => { if (e.key === "Enter") setGame($("game-path").value); };
+$("game-choose").onclick = () => choose(t("game"), $("game-path").value, setGame);
+$("save-use").onclick = () => setSave($("save-path").value);
+$("save-path").onkeydown = e => { if (e.key === "Enter") setSave($("save-path").value); };
+$("save-choose").onclick = () => choose(t("save"), $("save-path").value, setSave);
+$("save-default").onclick = () => setSave("");
+$("build-start").onclick = () => act(async () => { await api("build", {}); status = await api("status"); });
+$("build-cancel").onclick = () => act(() => api("cancel", {}));
+$("runtime-reset").onclick = () => act(() => api("reset-runtime", {}));
+$("play").onclick = () => play(false);
+for (const button of document.querySelectorAll("[data-log]")) button.onclick = () => showLog(button.dataset.log);
+$("log-open").onclick = () => act(() => api("open", {kind: logKind}));
+$("log-folder").onclick = () => act(() => api("open", {kind: "folder"}));
+$("log-close").onclick = () => { $("log-view").hidden = true; };
+$("browser-up").onclick = () => act(() => browse(listing.parent));
+$("browser-close").onclick = () => $("browser").close();
+$("browser-select").onclick = () => { $("browser").close(); act(() => browserDone(listing.path)); };
+
+(async () => {
+  strings = await (await fetch("/strings.json")).json();
+  lang = navigator.language.startsWith("es") ? "es" : "en";
+  render();
+  try {
+    info = await api("config", {});
+  } catch (e) {
+    $("notice").textContent = e.code ? errorText(e) : t("lost");
+    return;
+  }
+  lang = info.config.lang || lang;
+  $("lang").value = lang;
+  $("game-path").value = info.config.game;
+  $("save-path").value = info.config.save;
+  gameOk = info.game.ok;
+  gameError = info.game.error;
+  for (const scale of info.scales) $("scale").add(new Option(scale + "×", scale));
+  $("scale").value = info.config.scale;
+  poll();
+  checkDeps();
+})();
+</script>
+</body>
+</html>

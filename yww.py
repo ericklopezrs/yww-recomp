@@ -10,7 +10,17 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-WORK = ROOT / ".build"
+
+
+def work_directory(root):
+    """root/.build, unless the path holds characters that CMake's file(GLOB) reads as a pattern."""
+    if not set("[]*?") & set(str(root)):
+        return root / ".build"
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    return data / "yww-recomp" / ("build-" + hashlib.sha256(os.fsencode(root)).hexdigest()[:12])
+
+
+WORK = work_directory(ROOT)
 RUNTIME = WORK / "runtime"
 REMOTE = "https://github.com/ericklopezrs/yww-recomp-runtime"
 REVISION = "563d16ba097a2386da4fc7239601dc5b6cbe8cf0"
@@ -32,7 +42,7 @@ def verify(game):
 
 
 def fetch_runtime():
-    WORK.mkdir(exist_ok=True)
+    WORK.mkdir(parents=True, exist_ok=True)
     if not RUNTIME.exists():
         subprocess.run(["git", "init", "-q", str(RUNTIME)], check=True)
     if not (RUNTIME / ".git").is_dir():

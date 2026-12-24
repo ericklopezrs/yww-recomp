@@ -9,3 +9,12 @@
 !/docs/
 !/docs/BUILD.md
 !/docs/COMPATIBILITY.md
+!/launcher.py
+!/launcher/
+!/launcher/__init__.py
+!/launcher/core.py
+!/launcher/server.py
+!/launcher/index.html
+!/launcher/strings.json
+!/tests/
+!/tests/test_launcher.py

@@ -20,6 +20,8 @@ The Debian and SteamOS notes on this page come from the original author and pred
 1. `python3 yww.py verify GAME` checks the executable's SHA-256 and the presence of the content directory. This is an executable revision check. Missing or damaged files inside the content tree can still cause errors.
 2. `python3 yww.py fetch` fetches the pinned public runtime into `.build/runtime/`. Subsequent builds use that checkout offline. Local edits or a different revision produce a diagnostic; move the checkout aside if you wish to retain those changes.
 3. `python3 yww.py build GAME` performs both checks and recompiles the local executable. It stages the translator without the Zelda-specific hooks. The runtime contains weak stand-ins for Zelda-only linkage. The game executable is `.build/jp-v32/cmake/wwhd`; the filename is inherited from upstream.
+If the path of this project contains `[`, `]`, `*` or `?`, CMake would read it as a pattern, so everything that would go in `.build/` goes to `~/.local/share/yww-recomp/build-<id>/` instead (or under `$XDG_DATA_HOME`). The game, save and log paths may contain these characters freely.
+
 4. `python3 yww.py run GAME` verifies the input again, sets the RPX name and Pro Controller mode, and starts the locally built binary. Saves default to `$XDG_DATA_HOME/woolly-world-recompiled/save` or `~/.local/share/woolly-world-recompiled/save`. For a separate save, append `--save /path/to/test/save`.
 
 For Steam Game Mode, add the system Python 3 executable as a non-Steam game and set the launch arguments to the absolute path to `yww.py`, then `run`, then the absolute game directory. Quote paths that contain spaces. For instance:

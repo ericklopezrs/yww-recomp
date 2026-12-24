@@ -36,6 +36,18 @@ Package names for Debian are in the [build guide](docs/BUILD.md).
 
 ## Build and play
 
+### With the launcher (alpha)
+
+```sh
+python3 launcher.py
+```
+
+It opens a page in your browser (Spanish or English) that checks what is missing, takes your game folder,
+builds and starts the game. It copies your save before every session and keeps a log of each one. Keep the
+terminal open while you use it.
+
+### From the terminal
+
 ```sh
 python3 yww.py smoke                              # toolchain check, no game needed
 python3 yww.py verify "/path/to/extracted-game"

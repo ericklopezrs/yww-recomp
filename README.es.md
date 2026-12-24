@@ -36,6 +36,18 @@ Los nombres de paquetes para Debian están en la [guía de compilación](docs/BU
 
 ## Compilar y jugar
 
+### Con el launcher (alfa)
+
+```sh
+python3 launcher.py
+```
+
+Abre una página en tu navegador (en español o inglés) que comprueba lo que falta, pide la carpeta de tu juego,
+compila y lo abre. Copia tu partida antes de cada sesión y guarda un log de cada una. Deja la terminal abierta
+mientras lo usas.
+
+### Desde la terminal
+
 ```sh
 python3 yww.py smoke                              # prueba las herramientas, sin el juego
 python3 yww.py verify "/ruta/al/juego-extraido"
