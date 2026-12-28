@@ -86,7 +86,9 @@ funcionen. Si el audio del GamePad suena doble, prueba `WWHD_AUDIO_OUTPUT=tv`.
   by this Vulkan backend`; puede faltar algo en pantalla donde el juego los use.
 - El juego completo no está probado.
 - Guardar y recargar entre mundos no está probado. Haz copia de las partidas que te importen.
-- Hay tirones mientras se compilan shaders nuevos.
+- Hay tirones mientras se compilan shaders nuevos. Para reducirlos vienen activadas dos opciones
+  experimentales, probadas solo en una PC y en pocos niveles. Con ellas algo puede aparecer tarde o verse mal;
+  se apagan poniendo `WWHD_VK_ASYNC_SHADERS=0` o `WWHD_VK_GENERIC_FETCH=0` antes del comando.
 
 ## Cambios sobre el runtime original
 

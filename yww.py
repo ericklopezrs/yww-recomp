@@ -98,6 +98,9 @@ def run(game, save):
     env = dict(os.environ, WWHD_RPX="pj023.rpx", WWHD_INTERP="0",
                WWHD_GAME_UI_ONLY="1", WWHD_PRO_CONTROLLER="1", WWHD_VIEW_BUTTON="0")
     env.setdefault("WWHD_RES_SCALE", "1")
+    # Experimental stutter reductions, on by default; set either to 0 to turn it off.
+    env.setdefault("WWHD_VK_ASYNC_SHADERS", "1")
+    env.setdefault("WWHD_VK_GENERIC_FETCH", "1")
     state = save.parent / "runtime"
     state.mkdir(parents=True, exist_ok=True)
     os.chdir(state)

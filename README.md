@@ -86,7 +86,9 @@ audio sounds doubled, try `WWHD_AUDIO_OUTPUT=tv`.
   Vulkan backend`; something may be missing on screen where the game uses them.
 - The full game has not been tested.
 - Saving and reloading across worlds has not been tested. Keep a copy of any save you care about.
-- Stutter while new shaders compile.
+- Stutter while new shaders compile. Two experimental options that reduce it are on by default, tried on one
+  PC and a few levels only. With them something may appear late or render wrong; turn them off by setting
+  `WWHD_VK_ASYNC_SHADERS=0` or `WWHD_VK_GENERIC_FETCH=0` before the command.
 
 ## Changes over the original runtime
 
