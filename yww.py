@@ -23,7 +23,7 @@ def work_directory(root):
 WORK = work_directory(ROOT)
 RUNTIME = WORK / "runtime"
 REMOTE = "https://github.com/ericklopezrs/yww-recomp-runtime"
-REVISION = "fcc0fc291efb8d4b1753a0eda34ec59c42961af4"
+REVISION = "0378925ddaa9ceffa83f2a554651efe114a2b96a"
 # The one accepted executable. The original project labels it "JP v32"; a USA v17 base-game dump
 # has the same digest. No Japanese dump has been checked with this fork.
 RPX_SHA256 = "b403574f845cb3375444dbd10a3d6c16bf2e916a36079ef803cfe981caaf0005"
